@@ -1,0 +1,687 @@
+/* ── Reset & Base ─────────────────────────────────────────────── */
+body {
+    font-family: Arial, sans-serif;
+    background: #121212;
+    color: white;
+    margin: 0;
+    padding: 16px 0;
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+
+/*
+ * Safety net: ensure elements with the HTML `hidden` attribute are
+ * never accidentally made visible by a flex/grid parent rule.
+ */
+[hidden] { display: none !important; }
+
+/* ── Layout ───────────────────────────────────────────────────── */
+.dashboard-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.dashboard-header .top-panels {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.top-panel {
+    flex: 1;
+    min-width: 280px;
+    max-width: 500px;
+    margin-top: 0; /* override .panel */
+    background: #1a1a1a;
+    border-radius: 8px;
+    padding: 14px 16px;
+}
+
+.dashboard-main {
+    display: grid;
+    grid-template-columns: 300px 1fr 300px;
+    gap: 30px;
+    align-items: start;
+}
+
+@media (max-width: 1024px) {
+    .dashboard-main {
+        grid-template-columns: 1fr;
+    }
+}
+
+.center-panel {
+    margin-top: 0; /* override .panel */
+    text-align: center;
+    background: transparent;
+}
+
+.left-panel, .right-panel {
+    background: #1a1a1a;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 0; /* override .panel */
+    overflow: hidden;
+}
+
+.right-panel .heatmap-container {
+    overflow-x: auto;
+}
+
+h1 {
+    margin-bottom: 20px;
+}
+
+/* ── Input Section ────────────────────────────────────────────── */
+.input-section {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;    /* wraps to new row on narrow center panel */
+    align-items: center;
+}
+
+/*
+ * Task text input: grows to fill space. min-width so it never collapses
+ * to unusably small on a wrapped row.
+ */
+input[type="text"] {
+    flex: 1 1 200px;
+    min-width: 200px;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    background: #2a2a2a;
+    color: white;
+    outline: none;
+}
+
+input[type="text"]:focus {
+    box-shadow: 0 0 0 2px #00adb5;
+}
+
+select {
+    padding: 10px 8px;
+    border: none;
+    border-radius: 5px;
+    background: #2a2a2a;
+    color: white;
+    cursor: pointer;
+    outline: none;
+}
+
+select:focus {
+    box-shadow: 0 0 0 2px #00adb5;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────── */
+button {
+    padding: 10px;
+    border: none;
+    background: #00adb5;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+button:hover {
+    background: #019ca3;
+}
+
+/* ── Task List ────────────────────────────────────────────────── */
+ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+}
+
+/* ── Empty State Message ─────────────────────────────────── */
+/*
+ * Appears when the task list is empty (no tasks, or filter has no matches).
+ * Styled as a muted placeholder rather than a task row.
+ */
+.empty-state {
+    background: transparent;
+    border-left-color: transparent;
+    justify-content: center;
+    color: #555;
+    font-size: 0.9rem;
+    font-style: italic;
+    user-select: none;
+    padding: 20px 0;
+}
+
+li {
+    background: #1e1e1e;
+    margin: 10px 0;
+    padding: 10px 10px 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 5px;
+    border-left: 4px solid transparent; /* each modifier sets the colour */
+    gap: 10px;
+}
+
+/*
+ * Priority border colours.
+ * These are the ONLY place priority colours are declared.
+ * JS adds the class; CSS owns the visual.
+ */
+.task-priority-high   { border-left-color: #e05c5c; }
+.task-priority-medium { border-left-color: #e0a84b; }
+.task-priority-low    { border-left-color: #4bc98a; }
+
+/* Left side: badge + text in a row */
+.task-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0; /* allows long text to wrap correctly */
+    text-align: left;
+}
+
+.task-text {
+    word-break: break-word;
+}
+
+/* ── Priority Badge ───────────────────────────────────────────── */
+.priority-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    /*
+     * CSS handles capitalisation — JS sets the raw value ("high"),
+     * CSS presents it as "HIGH". No label strings needed in JS.
+     */
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+}
+
+.priority-high {
+    background: rgba(224, 92, 92, 0.2);
+    color: #e05c5c;
+}
+
+.priority-medium {
+    background: rgba(224, 168, 75, 0.2);
+    color: #e0a84b;
+}
+
+.priority-low {
+    background: rgba(75, 201, 138, 0.2);
+    color: #4bc98a;
+}
+
+/* ── Task Actions ─────────────────────────────────────────────── */
+.task-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.task-actions button {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+}
+
+/* ── Completed State ──────────────────────────────────────────── */
+.completed {
+    text-decoration: line-through;
+    opacity: 0.5;
+}
+
+/* ── Accessibility ────────────────────────────────────────────── */
+
+/* Visually hidden but readable by screen readers */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ── Edit Button ──────────────────────────────────────────────── */
+
+/*
+ * The edit button gets its own colour so it's visually distinct
+ * from the teal toggle/delete buttons — but shares all base button
+ * shape, padding, and transition rules from the `button` rule above.
+ */
+.btn-edit {
+    background: #5a8ad4;
+}
+
+.btn-edit:hover {
+    background: #4a7ac4;
+}
+
+/* ── Inline Edit Row ──────────────────────────────────────────── */
+
+/*
+ * When a <li> is in edit mode, remove the priority border colour
+ * so it doesn't compete with the focused input ring.
+ */
+li.is-editing {
+    border-left-color: #444;
+}
+
+/*
+ * The edit row fills the full <li> width and mirrors the spacing
+ * of the normal task row so the list height doesn't jump.
+ */
+.edit-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+/* The text input stretches to fill available space */
+.edit-input {
+    flex: 1;
+    min-width: 0; /* prevents overflow in narrow containers */
+}
+
+/* The priority dropdown is fixed-width — no need to stretch */
+.edit-priority {
+    width: auto;
+    flex-shrink: 0;
+}
+
+/* Save button: distinct green so it reads as a confirm action */
+.btn-save {
+    background: #4bc98a;
+    flex-shrink: 0;
+}
+
+.btn-save:hover {
+    background: #3ab87a;
+}
+
+/* Cancel button: muted so it doesn't compete with Save */
+.btn-cancel {
+    background: #555;
+    flex-shrink: 0;
+}
+
+.btn-cancel:hover {
+    background: #666;
+}
+
+/* ── Filter Bar ───────────────────────────────────────────────── */
+
+.filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    justify-content: center;
+}
+
+/*
+ * Filter buttons are smaller and visually quieter than the Add button —
+ * they're navigation, not primary actions.
+ */
+.filter-btn {
+    padding: 6px 16px;
+    font-size: 0.85rem;
+    background: #2a2a2a;
+    color: #aaa;
+    border-radius: 20px; /* pill shape distinguishes them from action buttons */
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.filter-btn:hover {
+    background: #333;
+    color: white;
+}
+
+/*
+ * Active filter: filled teal pill. Uses the app's accent colour so
+ * it reads as "selected" without needing a border or extra weight.
+ */
+.filter-btn.is-active {
+    background: #00adb5;
+    color: white;
+}
+
+.filter-btn.is-active:hover {
+    background: #019ca3;
+}
+
+/* ── Date Input ───────────────────────────────────────────────── */
+
+/*
+ * input[type="date"] shares the same dark-field look as the text input
+ * and select. The color-scheme property makes the browser's calendar
+ * picker respect the dark background.
+ */
+input[type="date"] {
+    padding: 10px 8px;
+    border: none;
+    border-radius: 5px;
+    background: #2a2a2a;
+    color: white;
+    cursor: pointer;
+    outline: none;
+    color-scheme: dark;
+}
+
+input[type="date"]:focus {
+    box-shadow: 0 0 0 2px #00adb5;
+}
+
+/* ── Due Date Chip ────────────────────────────────────────────── */
+
+/*
+ * Inline label that appears after the task text.
+ * Neutral by default; .is-overdue turns it red.
+ */
+.due-chip {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.08);
+    color: #aaa;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.due-chip.is-overdue {
+    background: rgba(224, 92, 92, 0.15);
+    color: #e05c5c;
+}
+
+/* ── Overdue task row highlight ───────────────────────────────── */
+
+/*
+ * Subtle red background wash on overdue rows — distinct from the
+ * priority border colour so the two signals don't clash.
+ */
+.task-overdue {
+    background: rgba(224, 92, 92, 0.07);
+}
+
+/* ── Panels (Overdue / Upcoming) ──────────────────────────────── */
+
+.panel {
+    margin-top: 28px;
+}
+
+.panel-heading {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+    text-align: left;
+    padding-left: 4px;
+}
+
+.panel-heading--overdue  { color: #e05c5c; }
+.panel-heading--upcoming { color: #00adb5; }
+
+/* ── Edit row date input ──────────────────────────────────────── */
+
+/* Keeps the date picker in the edit row the same height as other inputs */
+.edit-date {
+    flex-shrink: 0;
+    width: auto;
+}
+
+/* ── Calendar (Left Panel) ────────────────────────────────────── */
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-top: 10px;
+}
+.cal-day-header {
+    text-align: center;
+    font-size: 0.75rem;
+    color: #666;
+    margin-bottom: 4px;
+}
+.cal-cell {
+    background: #2a2a2a;
+    border-radius: 4px;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    color: #aaa;
+    position: relative;
+    cursor: default;
+}
+.cal-cell.empty {
+    background: transparent;
+}
+.cal-cell.is-today {
+    border: 1px solid #00adb5;
+    color: white;
+    font-weight: bold;
+}
+.cal-cell.pri-high {
+    background: #e05c5c;
+    color: #fff;
+}
+.cal-cell.pri-medium {
+    background: #e0a84b;
+    color: #121212;
+}
+.cal-cell.pri-low {
+    background: #4bc98a;
+    color: #121212;
+}
+.cal-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    align-items: center;
+}
+.cal-nav-btn {
+    background: transparent;
+    border: 1px solid #444;
+    color: #aaa;
+    padding: 2px 10px;
+}
+.cal-nav-btn:hover {
+    background: #333;
+}
+
+/* ── Heatmap (Right Panel) ────────────────────────────────────── */
+.heatmap-wrapper {
+    display: flex;
+    flex-direction: column;
+    overflow-x: auto;
+    padding-bottom: 10px;
+}
+.heatmap-grid {
+    display: grid;
+    grid-template-rows: repeat(7, 9px);
+    grid-auto-flow: column;
+    grid-auto-columns: 9px;
+    gap: 2px;
+    margin-top: 10px;
+    min-width: 0;
+}
+.heatmap-cell {
+    width: 9px;
+    height: 9px;
+    background: #2a2a2a;
+    border-radius: 1px;
+    flex-shrink: 0;
+}
+/*
+ * Future-date cells in the heatmap alignment padding:
+ * Make them fully transparent so they act as invisible spacers.
+ */
+.heatmap-cell.empty {
+    background: transparent;
+    pointer-events: none;
+}
+/* Cyan scale */
+.hm-level-1 { background: #004d55; }
+.hm-level-2 { background: #007a88; }
+.hm-level-3 { background: #00a6b8; }
+.hm-level-4 { background: #00d2eb; }
+.hm-level-5 { background: #66e4f3; }
+
+.heatmap-legend {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    margin-top: 10px;
+    font-size: 0.7rem;
+    color: #888;
+    justify-content: flex-end;
+}
+
+/* ── Heatmap Month Labels (Sprint 2) ─────────────────────────── */
+
+.heatmap-months {
+    position: relative;
+    height: 16px;
+    margin-bottom: 2px;
+    /* matches the width of the heatmap-grid below it */
+}
+
+.heatmap-month-label {
+    font-size: 0.65rem;
+    color: #666;
+    white-space: nowrap;
+    line-height: 1;
+}
+
+/* ── Stats Bar (Sprint 2) ─────────────────────────────────────── */
+
+/*
+ * Full-width KPI strip sitting between the top panels and the
+ * three-column main dashboard.
+ */
+.stats-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 4px 0;
+}
+
+.stat-card {
+    background: #1a1a1a;
+    border-radius: 8px;
+    padding: 10px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 80px;
+    flex: 1;
+    border: 1px solid #2a2a2a;
+    transition: border-color 0.2s ease;
+}
+
+.stat-card--urgent {
+    border-color: #e05c5c;
+}
+
+.stat-icon {
+    font-size: 1.1rem;
+}
+
+.stat-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #00adb5;
+    line-height: 1.1;
+}
+
+.stat-card--urgent .stat-value {
+    color: #e05c5c;
+}
+
+.stat-label {
+    font-size: 0.65rem;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* ── Task Controls Row (Sprint 2) ─────────────────────────────── */
+
+/*
+ * Wraps the filter-bar and the sort/clear controls in one horizontal
+ * strip inside the center panel. Stacks on very narrow widths.
+ */
+.task-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+}
+
+/* Override the old margin-top on .filter-bar now that it is inside
+   .task-controls which already provides top spacing. */
+.task-controls .filter-bar {
+    margin-top: 0;
+}
+
+/* Right-side cluster: sort dropdown + clear button */
+.sort-clear {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+/* Danger button — used for irreversible bulk actions like Clear Done */
+.btn-danger {
+    background: #2a2a2a;
+    color: #e05c5c;
+    border: 1px solid rgba(224, 92, 92, 0.3);
+    padding: 6px 12px;
+    font-size: 0.82rem;
+}
+
+.btn-danger:hover {
+    background: rgba(224, 92, 92, 0.15);
+    border-color: #e05c5c;
+}
+
+/* ── Due Today Chip (Sprint 2) ─────────────────────────────────── */
+
+/*
+ * Distinct amber/gold chip so "Due Today" reads as more urgent than
+ * a regular future date, but less alarming than the red overdue chip.
+ */
+.due-chip.is-today {
+    background: rgba(224, 168, 75, 0.2);
+    color: #e0a84b;
+    font-weight: 700;
+    animation: pulse-today 2s ease-in-out infinite;
+}
+
+@keyframes pulse-today {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.6; }
+}

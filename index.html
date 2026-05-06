@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Top Panel: Overdue & Upcoming -->
+        <header class="dashboard-header">
+            <div class="top-panels">
+                <!--
+                    Overdue panel — hidden by JS when empty.
+                    Tasks with dueDate < today that are not completed.
+                -->
+                <section id="overduePanel" class="panel top-panel" hidden>
+                    <h2 class="panel-heading panel-heading--overdue">⚠ Overdue</h2>
+                    <ul id="overdueList" aria-label="Overdue tasks"></ul>
+                </section>
+
+                <!--
+                    Upcoming panel — hidden by JS when empty.
+                    Next 3 incomplete tasks sorted by nearest due date.
+                -->
+                <section id="upcomingPanel" class="panel top-panel" hidden>
+                    <h2 class="panel-heading panel-heading--upcoming">📅 Upcoming Tasks</h2>
+                    <ul id="upcomingList" aria-label="Upcoming tasks"></ul>
+                </section>
+            </div>
+        </header>
+
+        <!-- Stats Bar: full-width KPI strip -->
+        <div id="statsBar" class="stats-bar" aria-label="Dashboard statistics"></div>
+
+        <!-- Main Dashboard: Left (Calendar), Center (Tasks), Right (Heatmap) -->
+        <main class="dashboard-main">
+            <!-- Left Panel: Calendar -->
+            <aside class="panel left-panel">
+                <h2 class="panel-heading">📅 Productivity Calendar</h2>
+                <div id="calendarContainer" class="calendar-container"></div>
+            </aside>
+
+            <!-- Center Panel: Task Manager -->
+            <section class="panel center-panel">
+                <h1>📝 Control Center</h1>
+
+                <!-- Add task row -->
+                <div class="input-section">
+                    <label for="taskInput" class="sr-only">New task</label>
+                    <input
+                        type="text"
+                        id="taskInput"
+                        placeholder="Enter a task..."
+                        autocomplete="off"
+                    >
+                    <label for="prioritySelect" class="sr-only">Priority</label>
+                    <select id="prioritySelect" aria-label="Task priority">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                    <label for="dueDateInput" class="sr-only">Due date</label>
+                    <input type="date" id="dueDateInput" aria-label="Due date">
+                    <button id="addTaskBtn">Add</button>
+                </div>
+
+                <!-- Task controls: filter + sort + clear -->
+                <div class="task-controls">
+                    <div class="filter-bar" role="group" aria-label="Filter tasks">
+                        <button class="filter-btn" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="pending">Pending</button>
+                        <button class="filter-btn" data-filter="completed">Completed</button>
+                    </div>
+                    <div class="sort-clear">
+                        <label for="sortSelect" class="sr-only">Sort tasks</label>
+                        <select id="sortSelect" aria-label="Sort tasks">
+                            <option value="added">⬇ Added</option>
+                            <option value="dueDate">📅 Due Date</option>
+                            <option value="priority">🔴 Priority</option>
+                        </select>
+                        <button id="clearCompletedBtn" class="btn-danger" title="Remove all completed tasks">🧹 Clear Done</button>
+                    </div>
+                </div>
+
+                <!-- Main task list -->
+                <ul id="taskList" aria-label="Task list"></ul>
+            </section>
+
+            <!-- Right Panel: Heatmap -->
+            <aside class="panel right-panel">
+                <h2 class="panel-heading">🔥 Productivity Heatmap</h2>
+                <div id="heatmapContainer" class="heatmap-container"></div>
+            </aside>
+        </main>
+    </div>
+
+    <!--
+        Scripts loaded in dependency order (no bundler needed):
+          1. utils.js    — pure functions, no dependencies
+          2. store.js    — state + operations, depends on utils.js (PRIORITIES)
+          3. calendar.js — generates calendar view
+          4. heatmap.js  — generates heatmap view
+          5. ui.js       — DOM + rendering, depends on all above
+    -->
+    <script src="utils.js"></script>
+    <script src="store.js"></script>
+    <script src="selectors.js"></script>
+    <script src="calendar.js"></script>
+    <script src="heatmap.js"></script>
+    <script src="ui.js"></script>
+</body>
+</html>
